@@ -22,7 +22,18 @@ func LoadPrivateKey(path string) (*rsa.PrivateKey, error) {
 	if block == nil {
 		return nil, nil // Not a PEM block
 	}
-	return x509.ParsePKCS1PrivateKey(block.Bytes)
+	if priv, err := x509.ParsePKCS1PrivateKey(block.Bytes); err == nil {
+		return priv, nil
+	}
+	parsed, err := x509.ParsePKCS8PrivateKey(block.Bytes)
+	if err != nil {
+		return nil, err
+	}
+	priv, ok := parsed.(*rsa.PrivateKey)
+	if !ok {
+		return nil, nil
+	}
+	return priv, nil
 }
 
 func Sign(data []byte, priv *rsa.PrivateKey) ([]byte, error) {

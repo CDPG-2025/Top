@@ -91,6 +91,7 @@ func RunContractPipeline(
 	}
 
 	// ---- Store unsigned contract --------------------------------------------
+	services.ClearStoredContracts(storePath)
 	if _, err = services.SecureStoreWithID(contractMap, storeKey, storePath, contractID); err != nil {
 		fmt.Println("Storage failed:", err)
 		http.Error(w, "Storage failed", http.StatusInternalServerError)

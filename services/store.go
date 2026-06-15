@@ -9,7 +9,25 @@ import (
 	"encoding/json"
 	"io"
 	"os"
+	"path/filepath"
+	"strings"
 )
+
+// ClearStoredContracts removes all .bin and .json contract files from path,
+// so only one contract is on disk at a time.
+func ClearStoredContracts(path string) error {
+	entries, err := os.ReadDir(path)
+	if err != nil {
+		return err
+	}
+	for _, e := range entries {
+		name := e.Name()
+		if strings.HasSuffix(name, ".bin") || strings.HasSuffix(name, ".json") {
+			os.Remove(filepath.Join(path, name))
+		}
+	}
+	return nil
+}
 
 func SecureStore(contract interface{}, key []byte, path string) (string, error) {
 	// 1. Marshal contract
